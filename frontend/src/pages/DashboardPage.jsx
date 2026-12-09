@@ -1,6 +1,5 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import CurrentAqiCard from '../components/CurrentAqiCard';
-import ForecastSection from '../components/ForecastSection';
 import GhaziabadMap from '../components/GhaziabadMap';
 import GhaziabadOverviewSection from '../components/GhaziabadOverviewSection';
 import HistoryChart from '../components/HistoryChart';
@@ -33,10 +32,11 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="space-y-6">
-          <GhaziabadOverviewSection overview={data?.ghaziabad_overview} />
-          <ForecastSection
+          <GhaziabadOverviewSection
+            overview={data?.ghaziabad_overview}
             nextHour={data?.next_hour_forecast}
             next24Hours={data?.next_24h_forecast}
+            showForecastRow
           />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <HistoryChart records={data?.recent_history} />

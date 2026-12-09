@@ -38,18 +38,18 @@ export default function DashboardLayout({
       <div>
         <div className="mb-8 flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white shadow-sm">
               <Wind className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-base font-bold tracking-tight text-slate-900">AirQuant</p>
-              <p className="text-[11px] font-medium text-slate-500">Ghaziabad Analytics</p>
+              <p className="text-base font-bold tracking-tight text-white">AirQuant</p>
+              <p className="text-[11px] font-medium text-slate-400">Ghaziabad Analytics</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -66,8 +66,8 @@ export default function DashboardLayout({
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/30 shadow-sm'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`
               }
             >
@@ -81,9 +81,9 @@ export default function DashboardLayout({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-slate-900 lg:block">
         {sidebarContent}
       </aside>
 
@@ -91,10 +91,10 @@ export default function DashboardLayout({
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-slate-900/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-64 bg-white shadow-xl">
+          <aside className="relative z-50 w-64 bg-slate-900 shadow-xl">
             {sidebarContent}
           </aside>
         </div>
@@ -117,9 +117,13 @@ export default function DashboardLayout({
                 <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                   {title}
                 </h1>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Live
+                  </span>
                   <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                  <span>Ghaziabad, Uttar Pradesh, India</span>
+                  <span>Ghaziabad, Uttar Pradesh</span>
                 </div>
               </div>
             </div>

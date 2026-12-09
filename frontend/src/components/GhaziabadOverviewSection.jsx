@@ -1,9 +1,33 @@
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, Globe, MapPin, Radio } from 'lucide-react';
-import { formatUtcTimestamp } from '../utils/aqiHelpers';
+import {
+  Activity,
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Cloud,
+  Droplets,
+  Flame,
+  Globe,
+  MapPin,
+  Radio,
+  Sparkles,
+  Wind,
+} from 'lucide-react';
+import { formatUtcTimestamp, getCategoryMeta } from '../utils/aqiHelpers';
 
 const AREA_OPTIONS = ['Indirapuram', 'Loni', 'Vasundhara', 'Sanjay Nagar'];
 const GOOGLE_POLLUTANT_ORDER = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3', 'nh3'];
+
+const POLLUTANT_ICONS = {
+  pm25: Droplets,
+  pm10: Cloud,
+  no2: Activity,
+  so2: Flame,
+  co: Wind,
+  o3: Sparkles,
+  nh3: Radio,
+};
 
 function formatGoogleUnit(units) {
   if (units === 'MICROGRAMS_PER_CUBIC_METER') return 'µg/m³';
@@ -18,7 +42,74 @@ function formatFreshness(freshness) {
   return `Fresh (${(mins / 60).toFixed(1)}h ago, ≤${freshness.freshness_limit_hours}h limit)`;
 }
 
-export default function GhaziabadOverviewSection({ overview }) {
+function PredictionCard({ title, horizonLabel, forecast, accentClass }) {
+  if (!forecast || !forecast.available) {
+    return (
+      <section className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+              <Sparkles className="h-3.5 w-3.5" />
+              ML Prediction
+            </span>
+            <span className="text-xs font-semibold text-slate-400">{horizonLabel}</span>
+          </div>
+          <h3 className="mt-4 text-base font-bold text-slate-900">{title}</h3>
+        </div>
+        <p className="mt-4 text-sm text-slate-500">
+          {forecast?.detail || 'Prediction unavailable.'}
+        </p>
+      </section>
+    );
+  }
+
+  const meta = getCategoryMeta(forecast.aqi_category);
+  const targetIso = forecast.target_timestamp
+    ? forecast.target_timestamp.replace(' ', 'T') + (forecast.target_timestamp.endsWith('Z') ? '' : 'Z')
+    : null;
+  const isStaleTarget = targetIso ? new Date(targetIso).getTime() < Date.now() : false;
+
+  return (
+    <section className={`flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-xs transition-shadow hover:shadow-sm ${accentClass}`}>
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+            <Sparkles className="h-3.5 w-3.5" />
+            ML Prediction ({horizonLabel})
+          </span>
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} />
+            {meta.name}
+          </span>
+        </div>
+
+        <div className="mt-5 flex items-baseline gap-3">
+          <span className={`text-5xl font-extrabold tracking-tight ${meta.accentText}`}>
+            {forecast.predicted_aqi}
+          </span>
+          <span className="text-sm font-semibold text-slate-500">{title}</span>
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-2">
+        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs">
+          <span className="text-slate-400">Target (IST)</span>
+          <span className="font-semibold text-slate-700">
+            {formatUtcTimestamp(forecast.target_timestamp)}
+          </span>
+        </div>
+        {isStaleTarget && (
+          <p className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+            Stale ML input ({formatUtcTimestamp(forecast.forecast_origin)} IST)
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function GhaziabadOverviewSection({ overview, nextHour, next24Hours, showForecastRow = false }) {
   const [selectedArea, setSelectedArea] = useState('Indirapuram');
 
   if (!overview) return null;
@@ -43,25 +134,25 @@ export default function GhaziabadOverviewSection({ overview }) {
 
   return (
     <div className="space-y-6">
-      {/* Current AQI: Google Air Quality API – NAQI (IN) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
-            <Globe className="h-3.5 w-3.5 text-sky-600" />
-            Google Air Quality API – NAQI (IN)
-          </span>
-          {google?.observation_timestamp && (
-            <span className="flex items-center gap-1.5 text-xs text-slate-500">
-              <Clock className="h-3.5 w-3.5 text-slate-400" />
-              {formatUtcTimestamp(google.observation_timestamp)}
-            </span>
-          )}
-        </div>
+      {/* Main AQI Row: Current (Google NAQI IN) + Next 1h + Next 24h */}
+      <div className={showForecastRow ? 'grid grid-cols-1 gap-5 lg:grid-cols-3' : ''}>
+        <section className="flex flex-col justify-between rounded-2xl border border-sky-200/80 bg-white p-6 shadow-xs transition-shadow hover:shadow-sm">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
+                <Globe className="h-3.5 w-3.5 text-sky-600" />
+                Google NAQI (IN)
+              </span>
+              {google?.observation_timestamp && (
+                <span className="flex items-center gap-1 text-xs text-slate-500">
+                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  {formatUtcTimestamp(google.observation_timestamp)}
+                </span>
+              )}
+            </div>
 
-        {google?.status === 'available' ? (
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <div className="flex items-baseline gap-3">
+            {google?.status === 'available' ? (
+              <div className="mt-5 flex items-baseline gap-3">
                 <span className="text-5xl font-extrabold tracking-tight text-slate-900">
                   {google.naqi_in?.aqi ?? '—'}
                 </span>
@@ -69,33 +160,49 @@ export default function GhaziabadOverviewSection({ overview }) {
                   {google.naqi_in?.category || 'NAQI (IN)'}
                 </span>
               </div>
-              <p className="mt-2 text-xs text-slate-400">
-                Source: Google Air Quality API (modeled/interpolated; not official CPCB AQI).
-              </p>
-            </div>
+            ) : (
+              <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{google?.reason || 'Google Air Quality API unavailable.'}</span>
+              </div>
+            )}
+          </div>
 
-            <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs sm:min-w-[260px]">
+          {google?.status === 'available' && (
+            <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-sky-50/60 px-3.5 py-2.5 text-xs">
               <div>
-                <p className="text-slate-400">Dominant Pollutant</p>
-                <p className="mt-0.5 text-sm font-bold uppercase text-slate-900">
+                <p className="text-slate-400">Dominant</p>
+                <p className="mt-0.5 font-bold uppercase text-slate-900">
                   {google.naqi_in?.dominant_pollutant || '—'}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400">Universal AQI</p>
-                <p className="mt-0.5 text-sm font-bold text-slate-900">
+                <p className="mt-0.5 font-bold text-slate-900">
                   {google.universal_aqi?.aqi ?? '—'}
                 </p>
               </div>
             </div>
-          </div>
-        ) : (
-          <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{google?.reason || 'Google Air Quality API unavailable.'}</span>
-          </div>
+          )}
+        </section>
+
+        {showForecastRow && (
+          <>
+            <PredictionCard
+              title="Next 1-Hour"
+              horizonLabel="+1h"
+              forecast={nextHour}
+              accentClass="border-indigo-200/80"
+            />
+            <PredictionCard
+              title="Next 24-Hour"
+              horizonLabel="+24h"
+              forecast={next24Hours}
+              accentClass="border-teal-200/80"
+            />
+          </>
         )}
-      </section>
+      </div>
 
       {/* Individual-Area Location Selector (WAQI US EPA AQI) */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -184,13 +291,17 @@ export default function GhaziabadOverviewSection({ overview }) {
             {GOOGLE_POLLUTANT_ORDER.map((code) => {
               const p = google.pollutants[code];
               if (!p) return null;
+              const Icon = POLLUTANT_ICONS[code] || Activity;
               return (
                 <div
                   key={code}
-                  className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs"
+                  className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs transition-shadow hover:shadow-sm"
                 >
-                  <p className="text-xs font-semibold text-slate-500">{p.display_name}</p>
-                  <p className="mt-1 text-xl font-extrabold text-slate-900">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-500">{p.display_name}</p>
+                    <Icon className="h-3.5 w-3.5 text-sky-500" />
+                  </div>
+                  <p className="mt-1.5 text-xl font-extrabold text-slate-900">
                     {p.value != null ? p.value : '—'}
                   </p>
                   <p className="text-[11px] font-medium text-slate-400">
