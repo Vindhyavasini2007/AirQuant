@@ -70,10 +70,10 @@ function PredictionCard({ title, horizonLabel, forecast, accentClass }) {
   const isStaleTarget = targetIso ? new Date(targetIso).getTime() < Date.now() : false;
 
   return (
-    <section className={`flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-xs transition-shadow hover:shadow-sm ${accentClass}`}>
+    <section className={`flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition-all hover:shadow-md ${accentClass}`}>
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100/80 px-3 py-1 text-xs font-semibold text-indigo-800">
             <Sparkles className="h-3.5 w-3.5" />
             ML Prediction ({horizonLabel})
           </span>
@@ -84,10 +84,10 @@ function PredictionCard({ title, horizonLabel, forecast, accentClass }) {
         </div>
 
         <div className="mt-5 flex items-baseline gap-3">
-          <span className={`text-5xl font-extrabold tracking-tight ${meta.accentText}`}>
+          <span className={`text-5xl font-extrabold tracking-tight sm:text-6xl ${meta.accentText}`}>
             {forecast.predicted_aqi}
           </span>
-          <span className="text-sm font-semibold text-slate-500">{title}</span>
+          <span className="text-base font-semibold text-slate-600">{title}</span>
         </div>
       </div>
 
@@ -133,13 +133,13 @@ export default function GhaziabadOverviewSection({ overview, nextHour, next24Hou
   const excludedStation = (areaData?.excluded_stations || []).find((s) => s.area_name === selectedArea);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Main AQI Row: Current (Google NAQI IN) + Next 1h + Next 24h */}
-      <div className={showForecastRow ? 'grid grid-cols-1 gap-5 lg:grid-cols-3' : ''}>
-        <section className="flex flex-col justify-between rounded-2xl border border-sky-200/80 bg-white p-6 shadow-xs transition-shadow hover:shadow-sm">
+      <div className={showForecastRow ? 'grid grid-cols-1 gap-6 lg:grid-cols-3' : ''}>
+        <section className="flex flex-col justify-between rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white to-sky-50/70 p-6 shadow-sm transition-all hover:shadow-md">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100/80 px-3 py-1 text-xs font-semibold text-sky-800">
                 <Globe className="h-3.5 w-3.5 text-sky-600" />
                 Google NAQI (IN)
               </span>
@@ -153,10 +153,10 @@ export default function GhaziabadOverviewSection({ overview, nextHour, next24Hou
 
             {google?.status === 'available' ? (
               <div className="mt-5 flex items-baseline gap-3">
-                <span className="text-5xl font-extrabold tracking-tight text-slate-900">
+                <span className="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
                   {google.naqi_in?.aqi ?? '—'}
                 </span>
-                <span className="text-sm font-semibold text-slate-600">
+                <span className="text-base font-semibold text-slate-600">
                   {google.naqi_in?.category || 'NAQI (IN)'}
                 </span>
               </div>
@@ -169,16 +169,16 @@ export default function GhaziabadOverviewSection({ overview, nextHour, next24Hou
           </div>
 
           {google?.status === 'available' && (
-            <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-sky-50/60 px-3.5 py-2.5 text-xs">
+            <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-white/80 px-3.5 py-2.5 text-xs ring-1 ring-sky-100">
               <div>
                 <p className="text-slate-400">Dominant</p>
-                <p className="mt-0.5 font-bold uppercase text-slate-900">
+                <p className="mt-0.5 text-sm font-bold uppercase text-slate-900">
                   {google.naqi_in?.dominant_pollutant || '—'}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400">Universal AQI</p>
-                <p className="mt-0.5 font-bold text-slate-900">
+                <p className="mt-0.5 text-sm font-bold text-slate-900">
                   {google.universal_aqi?.aqi ?? '—'}
                 </p>
               </div>
@@ -192,13 +192,13 @@ export default function GhaziabadOverviewSection({ overview, nextHour, next24Hou
               title="Next 1-Hour"
               horizonLabel="+1h"
               forecast={nextHour}
-              accentClass="border-indigo-200/80"
+              accentClass="border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/70"
             />
             <PredictionCard
               title="Next 24-Hour"
               horizonLabel="+24h"
               forecast={next24Hours}
-              accentClass="border-teal-200/80"
+              accentClass="border-teal-200/80 bg-gradient-to-br from-white to-teal-50/70"
             />
           </>
         )}
@@ -295,16 +295,20 @@ export default function GhaziabadOverviewSection({ overview, nextHour, next24Hou
               return (
                 <div
                   key={code}
-                  className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs transition-shadow hover:shadow-sm"
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-slate-500">{p.display_name}</p>
-                    <Icon className="h-3.5 w-3.5 text-sky-500" />
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      {p.display_name}
+                    </p>
+                    <span className="rounded-lg bg-sky-50 p-1.5 text-sky-600">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
                   </div>
-                  <p className="mt-1.5 text-xl font-extrabold text-slate-900">
+                  <p className="mt-2 text-2xl font-extrabold text-slate-900">
                     {p.value != null ? p.value : '—'}
                   </p>
-                  <p className="text-[11px] font-medium text-slate-400">
+                  <p className="text-xs font-medium text-slate-400">
                     {formatGoogleUnit(p.units)}
                   </p>
                 </div>

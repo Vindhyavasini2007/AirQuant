@@ -83,7 +83,7 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-slate-900 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-800 bg-slate-900 lg:block">
         {sidebarContent}
       </aside>
 
@@ -103,7 +103,7 @@ export default function DashboardLayout({
       {/* Main Content Area */}
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -152,7 +152,7 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1680px] px-4 py-7 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
