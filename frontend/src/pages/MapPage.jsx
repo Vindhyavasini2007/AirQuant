@@ -39,15 +39,15 @@ export default function MapPage() {
           <span>{error}</span>
         </div>
       ) : (
-        <div className="space-y-7">
+        <div className="space-y-6">
           {/* Two-column Map + Selected Location Info Panel */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <GhaziabadMap current={current} heightClass="h-[480px]" />
+              <GhaziabadMap current={current} heightClass="h-[460px]" />
             </div>
 
-            <section className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div>
+            <section className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
                     <MapPin className="h-3.5 w-3.5 text-sky-600" />
@@ -110,7 +110,7 @@ export default function MapPage() {
                 )}
               </div>
 
-              <p className="mt-5 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+              <p className="mt-6 border-t border-slate-100 pt-3.5 text-[11px] text-slate-400">
                 Station readings use US EPA AQI (WAQI) and are not averaged.
               </p>
             </section>
@@ -132,9 +132,9 @@ export default function MapPage() {
                     key={area}
                     type="button"
                     onClick={() => setSelectedArea(area)}
-                    className={`rounded-2xl border p-4 text-left shadow-xs transition-all hover:shadow-sm ${
+                    className={`cursor-pointer rounded-2xl border p-4 text-left shadow-xs transition-all hover:border-sky-300 hover:shadow-md ${
                       isSelected
-                        ? 'border-sky-400 bg-sky-50/50 ring-1 ring-sky-200'
+                        ? 'border-sky-500 bg-sky-50/80 ring-2 ring-sky-200'
                         : 'border-slate-200 bg-white'
                     }`}
                   >
