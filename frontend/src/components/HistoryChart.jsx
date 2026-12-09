@@ -23,7 +23,9 @@ export default function HistoryChart({ records = [] }) {
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-slate-900">Recent AQI Trend</h2>
-          <p className="text-xs text-slate-500">Chronological hourly CPCB AQI (Ghaziabad)</p>
+          <p className="text-xs text-slate-500">
+            Hourly model-estimated AQI for Ghaziabad (Open-Meteo data)
+          </p>
         </div>
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
           {records.length} hrs
