@@ -4,7 +4,6 @@ import ForecastSection from '../components/ForecastSection';
 import GhaziabadMap from '../components/GhaziabadMap';
 import GhaziabadOverviewSection from '../components/GhaziabadOverviewSection';
 import HistoryChart from '../components/HistoryChart';
-import PollutantGrid from '../components/PollutantGrid';
 import { useDashboardData } from '../hooks/useDashboardData';
 import DashboardLayout from '../layouts/DashboardLayout';
 
@@ -35,7 +34,6 @@ export default function DashboardPage() {
       ) : (
         <div className="space-y-6">
           <GhaziabadOverviewSection overview={data?.ghaziabad_overview} />
-          <PollutantGrid pollutants={current?.pollutants} units={current?.units} />
           <ForecastSection
             nextHour={data?.next_hour_forecast}
             next24Hours={data?.next_24h_forecast}

@@ -77,13 +77,6 @@ export default function DashboardLayout({
           ))}
         </nav>
       </div>
-
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-        <p className="font-semibold text-slate-800">CPCB IND-AQI Scale</p>
-        <p className="mt-1 leading-relaxed text-slate-500">
-          Model-based estimates &amp; ML forecasts for Ghaziabad. Not an official CPCB station bulletin.
-        </p>
-      </div>
     </div>
   );
 

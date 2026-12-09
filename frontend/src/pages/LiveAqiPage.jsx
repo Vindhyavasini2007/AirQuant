@@ -1,7 +1,6 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import CurrentAqiCard from '../components/CurrentAqiCard';
 import GhaziabadOverviewSection from '../components/GhaziabadOverviewSection';
-import PollutantGrid from '../components/PollutantGrid';
 import { useDashboardData } from '../hooks/useDashboardData';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { CPCB_CATEGORIES } from '../utils/aqiHelpers';
@@ -29,7 +28,6 @@ export default function LiveAqiPage() {
       ) : (
         <div className="space-y-6">
           <GhaziabadOverviewSection overview={data?.ghaziabad_overview} />
-          <PollutantGrid pollutants={current?.pollutants} units={current?.units} />
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <h2 className="mb-3 text-base font-bold text-slate-900">CPCB AQI Health Categories</h2>
