@@ -7,12 +7,17 @@ const POLLUTANT_META = [
   { key: 'O3', label: 'O₃', desc: 'Ground-level ozone' },
 ];
 
-export default function PollutantGrid({ pollutants, units }) {
+export default function PollutantGrid({
+  pollutants,
+  units,
+  title = 'Current Pollutant Concentrations',
+  subtitle = 'Latest hourly observation',
+}) {
   return (
     <section>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-base font-bold text-slate-900">Current Pollutant Concentrations</h2>
-        <span className="text-xs text-slate-500">Latest hourly observation</span>
+        <h2 className="text-base font-bold text-slate-900">{title}</h2>
+        <span className="text-xs text-slate-500">{subtitle}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">

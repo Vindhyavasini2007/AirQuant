@@ -25,28 +25,28 @@ function ForecastCard({ title, horizonLabel, forecast }) {
   const isStaleTarget = targetIso ? new Date(targetIso).getTime() < Date.now() : false;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm">
+    <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/60 p-6 shadow-sm transition-all hover:shadow-md">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-            <Sparkles className="h-3 w-3" />
-            ML Forecast
+          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100/80 px-3 py-1 text-xs font-semibold text-indigo-800">
+            <Sparkles className="h-3.5 w-3.5" />
+            ML Forecast ({horizonLabel})
           </span>
-          <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+          <h3 className="text-base font-bold text-slate-900">{title}</h3>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${meta.badgeClass}`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} />
+          <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
           {meta.name}
         </span>
       </div>
 
-      <div className="mt-4 flex items-baseline gap-3">
-        <span className={`text-4xl font-extrabold tracking-tight ${meta.accentText}`}>
+      <div className="mt-5 flex items-baseline gap-3">
+        <span className={`text-5xl font-extrabold tracking-tight sm:text-6xl ${meta.accentText}`}>
           {forecast.predicted_aqi}
         </span>
-        <span className="text-xs font-medium text-slate-500">Predicted AQI</span>
+        <span className="text-sm font-semibold text-slate-500">Predicted AQI</span>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-xs">
