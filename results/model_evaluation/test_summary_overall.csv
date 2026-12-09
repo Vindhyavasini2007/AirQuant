@@ -1,0 +1,7 @@
+horizon,model,mean_r2_all_targets,mean_nrmse_all_targets,aqi_mae,aqi_rmse,aqi_r2
+1h,Linear Regression,0.9042,0.2728,1.0217,1.4327,0.9998
+1h,Random Forest,0.6678,0.4999,4.7974,7.323,0.9935
+1h,XGBoost,0.8985,0.2817,1.4024,1.9998,0.9995
+24h,Linear Regression,0.5995,0.6238,28.9045,40.875,0.7978
+24h,Random Forest,0.4588,0.7247,29.982,43.4889,0.7711
+24h,XGBoost,0.5742,0.6432,31.4423,44.037,0.7653

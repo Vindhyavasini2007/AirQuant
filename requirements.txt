@@ -1,0 +1,2 @@
+# AirQuant Machine Learning Module - Python Dependencies
+# Libraries (e.g., pandas, numpy, scikit-learn) will be added here in a later step.

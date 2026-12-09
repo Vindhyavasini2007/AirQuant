@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Oversized Random Forest artifacts (>100 MB GitHub limit; reproducible via src/model_training.py)
+models/1h/random_forest_1h.joblib
+models/24h/random_forest_24h.joblib
