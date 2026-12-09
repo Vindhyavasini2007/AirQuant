@@ -22,7 +22,12 @@ function ForecastCard({ title, horizonLabel, forecast }) {
   const targetIso = forecast.target_timestamp
     ? forecast.target_timestamp.replace(' ', 'T') + (forecast.target_timestamp.endsWith('Z') ? '' : 'Z')
     : null;
-  const isStaleTarget = targetIso ? new Date(targetIso).getTime() < Date.now() : false;
+  const originIso = forecast.forecast_origin
+    ? forecast.forecast_origin.replace(' ', 'T') + (forecast.forecast_origin.endsWith('Z') ? '' : 'Z')
+    : null;
+  const isStaleTarget =
+    (targetIso ? new Date(targetIso).getTime() < Date.now() : false) ||
+    (originIso ? Date.now() - new Date(originIso).getTime() > 4 * 3600 * 1000 : false);
 
   return (
     <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/60 p-6 shadow-sm transition-all hover:shadow-md">

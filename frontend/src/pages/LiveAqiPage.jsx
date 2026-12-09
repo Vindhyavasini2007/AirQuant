@@ -26,11 +26,14 @@ export default function LiveAqiPage() {
           <span>{error}</span>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-7">
           <GhaziabadOverviewSection overview={data?.ghaziabad_overview} />
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="mb-3 text-base font-bold text-slate-900">CPCB AQI Health Categories</h2>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-slate-900">India AQI Health Categories</h2>
+              <span className="text-xs text-slate-500">Reference scale (0–500)</span>
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {CPCB_CATEGORIES.map((cat) => (
                 <div key={cat.name} className="rounded-xl border border-slate-100 bg-slate-50 p-3">

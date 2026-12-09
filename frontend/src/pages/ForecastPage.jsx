@@ -45,57 +45,26 @@ export default function ForecastPage() {
           <span>{error}</span>
         </div>
       ) : (
-        <div className="space-y-7">
-          {/* Forecast Summary */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Forecast Summary</h2>
-                <p className="text-xs text-slate-500">
-                  Linear Regression predictions based on Open-Meteo CAMS hourly history
-                </p>
-              </div>
-              {anyStale ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                  Stale ML Input ({formatUtcTimestamp(f1?.forecast_origin || f24?.forecast_origin)} IST)
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  Fresh ML Input
-                </span>
-              )}
+        <div className="space-y-8">
+          {/* Compact Forecast Summary */}
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Forecast Summary</h2>
+              <p className="text-xs text-slate-500">
+                Linear Regression (+1h: {f1?.available ? `${f1.predicted_aqi} (${meta1.name})` : 'N/A'} • +24h: {f24?.available ? `${f24.predicted_aqi} (${meta24.name})` : 'N/A'})
+              </p>
             </div>
-
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-                <div>
-                  <p className="text-xs text-slate-500">Next 1-Hour (+1h)</p>
-                  <p className="text-lg font-extrabold text-slate-900">
-                    {f1?.available ? `${f1.predicted_aqi} AQI` : 'Unavailable'}
-                  </p>
-                </div>
-                {f1?.available && (
-                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta1.badgeClass}`}>
-                    {meta1.name}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-                <div>
-                  <p className="text-xs text-slate-500">Next 24-Hour (+24h)</p>
-                  <p className="text-lg font-extrabold text-slate-900">
-                    {f24?.available ? `${f24.predicted_aqi} AQI` : 'Unavailable'}
-                  </p>
-                </div>
-                {f24?.available && (
-                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta24.badgeClass}`}>
-                    {meta24.name}
-                  </span>
-                )}
-              </div>
-            </div>
+            {anyStale ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                Stale ML Input ({formatUtcTimestamp(f1?.forecast_origin || f24?.forecast_origin)} IST)
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                Fresh ML Input
+              </span>
+            )}
           </section>
 
           <ForecastSection nextHour={f1} next24Hours={f24} />
@@ -126,7 +95,7 @@ export default function ForecastPage() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <BarChart3 className="h-5 w-5 text-indigo-600" />
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-slate-900">
                     Pollutant Prediction Comparison (+1h vs +24h)
                   </h2>
                 </div>
@@ -160,7 +129,7 @@ export default function ForecastPage() {
                             <span>+1h</span>
                             <span>{v1 != null ? v1 : '—'}</span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                             <div
                               className="h-full rounded-full bg-indigo-500"
                               style={{ width: `${Math.min(100, ((v1 || 0) / maxVal) * 100)}%` }}
@@ -172,7 +141,7 @@ export default function ForecastPage() {
                             <span>+24h</span>
                             <span>{v24 != null ? v24 : '—'}</span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                             <div
                               className="h-full rounded-full bg-teal-500"
                               style={{ width: `${Math.min(100, ((v24 || 0) / maxVal) * 100)}%` }}
