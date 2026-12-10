@@ -8,9 +8,10 @@ import { formatUtcTimestamp } from '../utils/aqiHelpers';
 const US_EPA_LEGEND = [
   { label: 'Good', range: '0–50', dot: 'bg-emerald-500' },
   { label: 'Moderate', range: '51–100', dot: 'bg-yellow-500' },
-  { label: 'Poor', range: '101–150', dot: 'bg-orange-500' },
-  { label: 'Very Poor', range: '151–200', dot: 'bg-red-500' },
-  { label: 'Severe', range: '201+', dot: 'bg-purple-600' },
+  { label: 'Unhealthy for Sensitive Groups', range: '101–150', dot: 'bg-orange-500' },
+  { label: 'Unhealthy', range: '151–200', dot: 'bg-red-500' },
+  { label: 'Very Unhealthy', range: '201–300', dot: 'bg-purple-600' },
+  { label: 'Hazardous', range: '301–500', dot: 'bg-rose-900' },
 ];
 
 export default function MapPage() {
@@ -28,7 +29,7 @@ export default function MapPage() {
   return (
     <DashboardLayout
       title="Air Quality Map"
-      lastUpdated={current?.last_updated}
+      lastUpdated={data?.ghaziabad_overview?.google_air_quality?.observation_timestamp || current?.last_updated}
       onRefresh={refresh}
       loading={loading}
     >

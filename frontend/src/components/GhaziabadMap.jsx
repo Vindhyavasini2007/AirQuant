@@ -10,7 +10,7 @@ import {
   Minus,
   Plus,
 } from 'lucide-react';
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { useTheme } from '../context/ThemeContext';
 import { formatUtcTimestamp } from '../utils/aqiHelpers';
 
@@ -28,20 +28,21 @@ export function getUsEpaCategory(aqi) {
   const v = Number(aqi);
   if (v <= 50) return { label: 'Good', color: '#10b981', badge: 'bg-emerald-50 text-emerald-700' };
   if (v <= 100) return { label: 'Moderate', color: '#eab308', badge: 'bg-yellow-50 text-yellow-800' };
-  if (v <= 150) return { label: 'Poor', color: '#f97316', badge: 'bg-orange-50 text-orange-700' };
-  if (v <= 200) return { label: 'Very Poor', color: '#ef4444', badge: 'bg-red-50 text-red-700' };
-  return { label: 'Severe', color: '#9333ea', badge: 'bg-purple-50 text-purple-700' };
+  if (v <= 150) return { label: 'Unhealthy for Sensitive Groups', color: '#f97316', badge: 'bg-orange-50 text-orange-700' };
+  if (v <= 200) return { label: 'Unhealthy', color: '#ef4444', badge: 'bg-red-50 text-red-700' };
+  if (v <= 300) return { label: 'Very Unhealthy', color: '#9333ea', badge: 'bg-purple-50 text-purple-700' };
+  return { label: 'Hazardous', color: '#881337', badge: 'bg-rose-100 text-rose-900' };
 }
 
 function createStationIcon(aqi, isSelected) {
   const cat = getUsEpaCategory(aqi);
-  const text = aqi != null ? Math.round(aqi) : '—';
-  const size = isSelected ? 42 : 34;
+  const text = aqi != null ? Math.round(aqi) : 'N/A';
+  const size = isSelected ? 44 : 36;
   const ring = isSelected ? '0 0 0 4px rgba(56,189,248,0.45)' : '0 2px 8px rgba(0,0,0,0.35)';
 
   return L.divIcon({
     className: 'airquant-station-marker',
-    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${cat.color};color:#fff;font-weight:800;font-size:${isSelected ? 13 : 11}px;display:flex;align-items:center;justify-content:center;border:2.5px solid #ffffff;box-shadow:${ring};transition:all 0.2s ease;">${text}</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${cat.color};color:#fff;font-weight:800;font-size:${aqi != null ? (isSelected ? 13 : 11) : 9}px;display:flex;align-items:center;justify-content:center;border:2.5px solid #ffffff;box-shadow:${ring};transition:all 0.2s ease;">${text}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
@@ -75,15 +76,18 @@ export default function GhaziabadMap({
   const mapRef = useRef(null);
   const containerRef = useRef(null);
   const [layerMode, setLayerMode] = useState('standard');
+  const [tileFallback, setTileFallback] = useState(false);
   const [showStations, setShowStations] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const tileUrl =
-    layerMode === 'satellite'
+  const osmUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const tileUrl = tileFallback
+    ? osmUrl
+    : layerMode === 'satellite'
       ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
       : isDark
         ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+        : osmUrl;
 
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
@@ -112,8 +116,9 @@ export default function GhaziabadMap({
       >
         <MapController selectedArea={selectedArea} mapRef={mapRef} />
         <TileLayer
-          attribution="&copy; OpenStreetMap &copy; CARTO"
+          attribution="&copy; OpenStreetMap contributors"
           url={tileUrl}
+          eventHandlers={{ tileerror: () => setTileFallback(true) }}
         />
 
         {showStations &&
@@ -133,6 +138,9 @@ export default function GhaziabadMap({
                   click: () => onSelectArea?.(area),
                 }}
               >
+                <Tooltip direction="top" offset={[0, -18]}>
+                  <span className="text-xs font-semibold">{area}</span>
+                </Tooltip>
                 <Popup>
                   <div className="min-w-[190px] text-xs">
                     <p className="text-sm font-bold text-slate-900">{area}</p>
