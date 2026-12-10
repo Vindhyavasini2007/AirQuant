@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import logging
 from pathlib import Path
 import sys
 from typing import Any
@@ -16,6 +18,8 @@ from app.services.aqi_storage import get_recent_aqi_readings  # noqa: E402
 
 
 REQUIRED_HISTORY_ROWS = 48
+MAX_ML_INPUT_AGE_HOURS = 2
+logger = logging.getLogger("airquant.ml_service")
 _predictor: AirQuantPredictor | None = None
 
 
@@ -77,6 +81,24 @@ def generate_forecast(horizon_hours: int, city: str = "Ghaziabad") -> dict[str, 
             f"Insufficient valid history for '{city}': found {len(records)} hourly records, "
             f"but at least {REQUIRED_HISTORY_ROWS} consecutive hourly records are required."
         )
+
+    latest_ts = records[-1].get("timestamp")
+    if isinstance(latest_ts, datetime):
+        latest_utc = latest_ts.replace(tzinfo=timezone.utc) if latest_ts.tzinfo is None else latest_ts.astimezone(timezone.utc)
+        age_hours = (datetime.now(timezone.utc) - latest_utc).total_seconds() / 3600.0
+        if age_hours > MAX_ML_INPUT_AGE_HOURS:
+            logger.warning(
+                "ML input stale for '%s': latest=%s (%.2fh old, limit=%dh)",
+                city,
+                latest_utc.isoformat(),
+                age_hours,
+                MAX_ML_INPUT_AGE_HOURS,
+            )
+            raise ValueError(
+                f"Stale ML input data for '{city}': latest observation is {age_hours:.2f}h old "
+                f"(maximum allowed is {MAX_ML_INPUT_AGE_HOURS}h)."
+            )
+        logger.info("ML input freshness OK for '%s': %.2fh old.", city, age_hours)
 
     history_df = build_history_dataframe(records)
     prediction_result = predictor.predict_from_history(history_df)

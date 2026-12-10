@@ -1,5 +1,6 @@
 """Main FastAPI application entry point for AirQuant API."""
 
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,14 +10,23 @@ from app.db import check_mongodb_connection
 from app.routes.aqi import router as aqi_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.forecast import router as forecast_router
+from app.services.auto_ingestion import auto_ingestion_loop, get_ingestion_status
 from app.services.ml_service import get_ml_status, init_predictor
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize ML predictor once at startup; fail fast if loading fails."""
+    """Initialize ML predictor and start background hourly Open-Meteo ingestion."""
     init_predictor()
-    yield
+    ingestion_task = asyncio.create_task(auto_ingestion_loop())
+    try:
+        yield
+    finally:
+        ingestion_task.cancel()
+        try:
+            await ingestion_task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(
@@ -56,10 +66,12 @@ def health_check() -> dict:
     """Return backend service status, MongoDB connectivity, and ML predictor status."""
     mongo_status = check_mongodb_connection()
     ml_status = get_ml_status()
+    ingestion_status = get_ingestion_status()
     return {
         "status": "ok" if ml_status.get("loaded") else "degraded",
         "service": APP_NAME,
         "version": APP_VERSION,
         "mongodb": mongo_status,
         "ml": ml_status,
+        "ingestion": ingestion_status,
     }
