@@ -47,6 +47,8 @@ export function useDashboardData(historyHours = 24) {
 
   useEffect(() => {
     load();
+    const intervalId = setInterval(load, 5 * 60 * 1000);
+    return () => clearInterval(intervalId);
   }, [load]);
 
   return { data, loading, error, refresh: load };

@@ -7,9 +7,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useTheme } from '../context/ThemeContext';
 import { formatShortHour, formatUtcTimestamp } from '../utils/aqiHelpers';
 
 export default function HistoryChart({ records = [] }) {
+  const { isDark } = useTheme();
+  const gridStroke = isDark ? '#334155' : '#e2e8f0';
+  const tickFill = isDark ? '#94a3b8' : '#64748b';
+  const tooltipStyle = isDark
+    ? { backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc', borderRadius: '0.75rem' }
+    : { backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#0f172a', borderRadius: '0.75rem' };
   const chartData = records.map((r) => ({
     timeLabel: formatShortHour(r.timestamp),
     fullTime: formatUtcTimestamp(r.timestamp),
@@ -46,10 +53,10 @@ export default function HistoryChart({ records = [] }) {
                   <stop offset="95%" stopColor="#0f172a" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
               <XAxis
                 dataKey="timeLabel"
-                tick={{ fontSize: 11, fill: '#64748b' }}
+                tick={{ fontSize: 11, fill: tickFill }}
                 tickLine={false}
                 axisLine={{ stroke: '#e2e8f0' }}
                 minTickGap={24}

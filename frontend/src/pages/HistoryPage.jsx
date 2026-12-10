@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { fetchAqiHistory } from '../api/aqi';
 import HistoryChart from '../components/HistoryChart';
+import { useTheme } from '../context/ThemeContext';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { formatShortHour, formatUtcTimestamp, getCategoryMeta } from '../utils/aqiHelpers';
 
@@ -24,6 +25,7 @@ const POLLUTANTS = [
 ];
 
 export default function HistoryPage() {
+  const { isDark } = useTheme();
   const [hours, setHours] = useState(24);
   const [selectedPollutant, setSelectedPollutant] = useState('PM2.5');
   const [historyData, setHistoryData] = useState(null);
@@ -202,10 +204,15 @@ export default function HistoryPage() {
                         <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="timeLabel" tick={{ fontSize: 11, fill: '#64748b' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#334155' : '#e2e8f0'} />
+                    <XAxis dataKey="timeLabel" tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }} />
+                    <YAxis tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }} />
                     <Tooltip
+                      contentStyle={
+                        isDark
+                          ? { backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc', borderRadius: '0.75rem' }
+                          : { backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#0f172a', borderRadius: '0.75rem' }
+                      }
                       formatter={(val) => [`${val} ${pollutantMeta.unit}`, selectedPollutant]}
                       labelFormatter={(_, payload) => payload?.[0]?.payload?.fullTime || ''}
                     />

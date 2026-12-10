@@ -3,12 +3,17 @@ import CurrentAqiCard from '../components/CurrentAqiCard';
 import GhaziabadMap from '../components/GhaziabadMap';
 import GhaziabadOverviewSection from '../components/GhaziabadOverviewSection';
 import HistoryChart from '../components/HistoryChart';
+import { useLocationContext } from '../context/LocationContext';
 import { useDashboardData } from '../hooks/useDashboardData';
 import DashboardLayout from '../layouts/DashboardLayout';
 
 export default function DashboardPage() {
   const { data, loading, error, refresh } = useDashboardData(24);
+  const { selectedArea, setSelectedArea } = useLocationContext();
   const current = data?.current_aqi;
+  const areaData = data?.ghaziabad_overview?.individual_area_stations;
+  const stations = areaData?.stations || [];
+  const excluded = areaData?.excluded_stations || [];
 
   return (
     <DashboardLayout
@@ -40,7 +45,13 @@ export default function DashboardPage() {
           />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <HistoryChart records={data?.recent_history} />
-            <GhaziabadMap current={current} />
+            <GhaziabadMap
+              current={current}
+              stations={stations}
+              excluded={excluded}
+              selectedArea={selectedArea}
+              onSelectArea={setSelectedArea}
+            />
           </div>
         </div>
       )}

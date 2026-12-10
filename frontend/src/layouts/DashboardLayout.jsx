@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Activity,
@@ -90,8 +90,29 @@ export default function DashboardLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
+  const locationMenuRef = useRef(null);
   const { isDark, toggleTheme } = useTheme();
   const { selectedArea, setSelectedArea } = useLocationContext();
+
+  useEffect(() => {
+    if (!locationOpen) return;
+    const handlePointerDown = (e) => {
+      if (locationMenuRef.current && !locationMenuRef.current.contains(e.target)) {
+        setLocationOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setLocationOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [locationOpen]);
 
   const renderSidebarContent = (isMobile = false) => {
     const isCollapsed = !isMobile && collapsed;
@@ -233,7 +254,7 @@ export default function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="relative">
+              <div ref={locationMenuRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setLocationOpen((prev) => !prev)}
