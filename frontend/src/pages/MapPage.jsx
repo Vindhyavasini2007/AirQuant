@@ -1,11 +1,11 @@
-import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Clock, MapPin, Radio } from 'lucide-react';
 import GhaziabadMap from '../components/GhaziabadMap';
+import { GHAZIABAD_AREAS, useLocationContext } from '../context/LocationContext';
 import { useDashboardData } from '../hooks/useDashboardData';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { CPCB_CATEGORIES, formatUtcTimestamp } from '../utils/aqiHelpers';
 
-const AREA_NAMES = ['Indirapuram', 'Loni', 'Vasundhara', 'Sanjay Nagar'];
+const AREA_NAMES = GHAZIABAD_AREAS;
 
 function formatFreshness(freshness) {
   if (!freshness || freshness.age_minutes == null) return 'Fresh';
@@ -16,7 +16,7 @@ function formatFreshness(freshness) {
 
 export default function MapPage() {
   const { data, loading, error, refresh } = useDashboardData(24);
-  const [selectedArea, setSelectedArea] = useState('Indirapuram');
+  const { selectedArea, setSelectedArea } = useLocationContext();
 
   const current = data?.current_aqi;
   const areaData = data?.ghaziabad_overview?.individual_area_stations;

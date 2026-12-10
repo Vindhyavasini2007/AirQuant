@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Activity,
+  Check,
+  ChevronDown,
   Clock,
   Compass,
   Info,
@@ -17,6 +19,7 @@ import {
   Wind,
   X,
 } from 'lucide-react';
+import { GHAZIABAD_AREAS, useLocationContext } from '../context/LocationContext';
 import { useTheme } from '../context/ThemeContext';
 import { formatUtcTimestamp } from '../utils/aqiHelpers';
 
@@ -86,7 +89,9 @@ export default function DashboardLayout({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const { isDark, toggleTheme } = useTheme();
+  const { selectedArea, setSelectedArea } = useLocationContext();
 
   const renderSidebarContent = (isMobile = false) => {
     const isCollapsed = !isMobile && collapsed;
@@ -228,6 +233,46 @@ export default function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-3">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setLocationOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  aria-label="Select Location"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-sky-500" />
+                  <span>{selectedArea}</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                </button>
+                {locationOpen && (
+                  <div className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Select Location
+                    </p>
+                    {GHAZIABAD_AREAS.map((area) => {
+                      const active = selectedArea === area;
+                      return (
+                        <button
+                          key={area}
+                          type="button"
+                          onClick={() => {
+                            setSelectedArea(area);
+                            setLocationOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${
+                            active
+                              ? 'bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300'
+                              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          <span>{area}</span>
+                          {active && <Check className="h-3.5 w-3.5 text-sky-600 dark:text-sky-300" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
               <div className="hidden text-right sm:block">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                   Last Updated

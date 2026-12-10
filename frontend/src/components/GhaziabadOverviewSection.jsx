@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -14,9 +13,10 @@ import {
   Sparkles,
   Wind,
 } from 'lucide-react';
+import { GHAZIABAD_AREAS, useLocationContext } from '../context/LocationContext';
 import { formatUtcTimestamp, getCategoryMeta } from '../utils/aqiHelpers';
 
-const AREA_OPTIONS = ['Indirapuram', 'Loni', 'Vasundhara', 'Sanjay Nagar'];
+const AREA_OPTIONS = GHAZIABAD_AREAS;
 const GOOGLE_POLLUTANT_ORDER = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3', 'nh3'];
 
 const POLLUTANT_ICONS = {
@@ -110,7 +110,7 @@ function PredictionCard({ title, horizonLabel, forecast, accentClass }) {
 }
 
 export default function GhaziabadOverviewSection({ overview, nextHour, next24Hours, showForecastRow = false }) {
-  const [selectedArea, setSelectedArea] = useState('Indirapuram');
+  const { selectedArea, setSelectedArea } = useLocationContext();
 
   if (!overview) return null;
 
