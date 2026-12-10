@@ -16,12 +16,60 @@ import {
 import { formatUtcTimestamp } from '../utils/aqiHelpers';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/live-aqi', label: 'Live AQI', icon: Activity },
-  { to: '/forecast', label: 'Forecast', icon: TrendingUp },
-  { to: '/history', label: 'History', icon: Clock },
-  { to: '/map', label: 'Map', icon: Compass },
-  { to: '/about', label: 'About', icon: Info },
+  {
+    to: '/',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    iconColor: 'text-blue-400',
+    inactiveBg: 'bg-blue-500/5 hover:bg-blue-500/15',
+    activeBg: 'bg-blue-500/20 text-white ring-1 ring-blue-400/40',
+    dotColor: 'bg-blue-400',
+  },
+  {
+    to: '/live-aqi',
+    label: 'Live AQI',
+    icon: Activity,
+    iconColor: 'text-cyan-400',
+    inactiveBg: 'bg-cyan-500/5 hover:bg-cyan-500/15',
+    activeBg: 'bg-cyan-500/20 text-white ring-1 ring-cyan-400/40',
+    dotColor: 'bg-cyan-400',
+  },
+  {
+    to: '/forecast',
+    label: 'Forecast',
+    icon: TrendingUp,
+    iconColor: 'text-purple-400',
+    inactiveBg: 'bg-purple-500/5 hover:bg-purple-500/15',
+    activeBg: 'bg-purple-500/20 text-white ring-1 ring-purple-400/40',
+    dotColor: 'bg-purple-400',
+  },
+  {
+    to: '/history',
+    label: 'History',
+    icon: Clock,
+    iconColor: 'text-teal-400',
+    inactiveBg: 'bg-teal-500/5 hover:bg-teal-500/15',
+    activeBg: 'bg-teal-500/20 text-white ring-1 ring-teal-400/40',
+    dotColor: 'bg-teal-400',
+  },
+  {
+    to: '/map',
+    label: 'Map',
+    icon: Compass,
+    iconColor: 'text-orange-400',
+    inactiveBg: 'bg-orange-500/5 hover:bg-orange-500/15',
+    activeBg: 'bg-orange-500/20 text-white ring-1 ring-orange-400/40',
+    dotColor: 'bg-orange-400',
+  },
+  {
+    to: '/about',
+    label: 'About',
+    icon: Info,
+    iconColor: 'text-pink-400',
+    inactiveBg: 'bg-pink-500/5 hover:bg-pink-500/15',
+    activeBg: 'bg-pink-500/20 text-white ring-1 ring-pink-400/40',
+    dotColor: 'bg-pink-400',
+  },
 ];
 
 export default function DashboardLayout({
@@ -56,23 +104,30 @@ export default function DashboardLayout({
           </button>
         </div>
 
-        <nav className="space-y-1">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        <nav className="space-y-2 px-1">
+          {NAV_ITEMS.map(({ to, label, icon: Icon, iconColor, inactiveBg, activeBg, dotColor }) => (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                `flex min-h-[50px] items-center justify-between rounded-xl px-4 py-3 text-[15px] font-semibold transition-all duration-150 hover:translate-x-0.5 ${
                   isActive
-                    ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/30 shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? `${activeBg} shadow-sm`
+                    : `${inactiveBg} text-slate-300 hover:text-white`
                 }`
               }
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  <span className="flex items-center gap-3.5">
+                    <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} />
+                    <span>{label}</span>
+                  </span>
+                  {isActive && <span className={`h-2 w-2 rounded-full ${dotColor}`} />}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -83,7 +138,7 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-800 bg-slate-900 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-slate-800 bg-slate-900 lg:block">
         {sidebarContent}
       </aside>
 
@@ -94,14 +149,14 @@ export default function DashboardLayout({
             className="fixed inset-0 bg-slate-900/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-64 bg-slate-900 shadow-xl">
+          <aside className="relative z-50 w-72 bg-slate-900 shadow-xl">
             {sidebarContent}
           </aside>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="lg:pl-64">
+      <div className="lg:pl-72">
         <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
           <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
