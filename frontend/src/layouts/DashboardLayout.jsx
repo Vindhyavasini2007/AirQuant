@@ -8,13 +8,16 @@ import {
   LayoutDashboard,
   MapPin,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  Sun,
   TrendingUp,
   Wind,
   X,
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { formatUtcTimestamp } from '../utils/aqiHelpers';
 
 const NAV_ITEMS = [
@@ -83,6 +86,7 @@ export default function DashboardLayout({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
   const renderSidebarContent = (isMobile = false) => {
     const isCollapsed = !isMobile && collapsed;
@@ -172,10 +176,10 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <div className="min-h-screen bg-[#f4f7fb] text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
       {/* Desktop Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-slate-800 bg-slate-900 transition-all duration-200 lg:block ${
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-slate-800 bg-slate-900 transition-all duration-200 dark:bg-slate-950 lg:block ${
           collapsed ? 'w-20' : 'w-72'
         }`}
       >
@@ -197,23 +201,23 @@ export default function DashboardLayout({
 
       {/* Main Content Area */}
       <div className={`transition-all duration-200 ${collapsed ? 'lg:pl-20' : 'lg:pl-72'}`}>
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/90">
           <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div>
-                <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
                   {title}
                 </h1>
-                <div className="flex items-center gap-2 text-xs text-slate-500">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     Live
                   </span>
@@ -228,16 +232,25 @@ export default function DashboardLayout({
                 <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                   Last Updated
                 </p>
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
                   {lastUpdated ? formatUtcTimestamp(lastUpdated) : '—'}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
               {onRefresh && (
                 <button
                   type="button"
                   onClick={onRefresh}
                   disabled={loading}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
