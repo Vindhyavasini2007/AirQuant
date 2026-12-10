@@ -8,6 +8,8 @@ import {
   LayoutDashboard,
   MapPin,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   TrendingUp,
   Wind,
@@ -80,66 +82,104 @@ export default function DashboardLayout({
   children,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div>
-        <div className="mb-8 flex items-center justify-between px-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white shadow-sm">
-              <Wind className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-base font-bold tracking-tight text-white">AirQuant</p>
-              <p className="text-[11px] font-medium text-slate-400">Ghaziabad Analytics</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 lg:hidden"
-            aria-label="Close navigation"
+  const renderSidebarContent = (isMobile = false) => {
+    const isCollapsed = !isMobile && collapsed;
+    return (
+      <div className="flex h-full flex-col justify-between p-4">
+        <div>
+          <div
+            className={`mb-8 flex items-center ${
+              isCollapsed ? 'flex-col gap-3' : 'justify-between px-2'
+            }`}
           >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <nav className="space-y-2 px-1">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, iconColor, inactiveBg, activeBg, dotColor }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `flex min-h-[50px] items-center justify-between rounded-xl px-4 py-3 text-[15px] font-semibold transition-all duration-150 hover:translate-x-0.5 ${
-                  isActive
-                    ? `${activeBg} shadow-sm`
-                    : `${inactiveBg} text-slate-300 hover:text-white`
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span className="flex items-center gap-3.5">
-                    <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} />
-                    <span>{label}</span>
-                  </span>
-                  {isActive && <span className={`h-2 w-2 rounded-full ${dotColor}`} />}
-                </>
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500 text-white shadow-sm">
+                <Wind className="h-5 w-5" />
+              </div>
+              {!isCollapsed && (
+                <div>
+                  <p className="text-base font-bold tracking-tight text-white">AirQuant</p>
+                  <p className="text-[11px] font-medium text-slate-400">Ghaziabad Analytics</p>
+                </div>
               )}
-            </NavLink>
-          ))}
-        </nav>
+            </div>
+
+            {!isMobile && (
+              <button
+                type="button"
+                onClick={() => setCollapsed((prev) => !prev)}
+                className="hidden rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white lg:inline-flex"
+                aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              >
+                {isCollapsed ? (
+                  <PanelLeftOpen className="h-5 w-5" />
+                ) : (
+                  <PanelLeftClose className="h-5 w-5" />
+                )}
+              </button>
+            )}
+
+            {isMobile && (
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 lg:hidden"
+                aria-label="Close navigation"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+
+          <nav className="space-y-2 px-1">
+            {NAV_ITEMS.map(({ to, label, icon: Icon, iconColor, inactiveBg, activeBg, dotColor }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                title={isCollapsed ? label : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `flex min-h-[50px] items-center rounded-xl text-[15px] font-semibold transition-all duration-150 ${
+                    isCollapsed ? 'justify-center px-0 py-3' : 'justify-between px-4 py-3 hover:translate-x-0.5'
+                  } ${
+                    isActive
+                      ? `${activeBg} shadow-sm`
+                      : `${inactiveBg} text-slate-300 hover:text-white`
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className={`flex items-center ${isCollapsed ? '' : 'gap-3.5'}`}>
+                      <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} />
+                      {!isCollapsed && <span>{label}</span>}
+                    </span>
+                    {!isCollapsed && isActive && (
+                      <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-slate-800 bg-slate-900 lg:block">
-        {sidebarContent}
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-slate-800 bg-slate-900 transition-all duration-200 lg:block ${
+          collapsed ? 'w-20' : 'w-72'
+        }`}
+      >
+        {renderSidebarContent(false)}
       </aside>
 
       {/* Mobile Sidebar Overlay */}
@@ -150,13 +190,13 @@ export default function DashboardLayout({
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-50 w-72 bg-slate-900 shadow-xl">
-            {sidebarContent}
+            {renderSidebarContent(true)}
           </aside>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="lg:pl-72">
+      <div className={`transition-all duration-200 ${collapsed ? 'lg:pl-20' : 'lg:pl-72'}`}>
         <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
           <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
