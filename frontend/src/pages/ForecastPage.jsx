@@ -1,11 +1,9 @@
-import { AlertCircle, AlertTriangle, BarChart3, CheckCircle2, Loader2 } from 'lucide-react';
-import ForecastSection from '../components/ForecastSection';
+import { AlertCircle, AlertTriangle, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
+import OpenMeteoForecastCard from '../components/OpenMeteoForecastCard';
 import PollutantGrid from '../components/PollutantGrid';
 import { useDashboardData } from '../hooks/useDashboardData';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { formatUtcTimestamp, getCategoryMeta } from '../utils/aqiHelpers';
-
-const COMPARE_KEYS = ['PM2.5', 'PM10', 'NO2', 'SO2', 'CO', 'O3'];
 
 function isForecastStale(forecast) {
   if (!forecast?.target_timestamp) return false;
@@ -21,11 +19,7 @@ export default function ForecastPage() {
   const f24 = data?.next_24h_forecast;
   const units = data?.current_aqi?.units || data?.units || {};
 
-  const stale1h = isForecastStale(f1);
   const stale24h = isForecastStale(f24);
-  const anyStale = stale1h || stale24h;
-
-  const meta1 = getCategoryMeta(f1?.aqi_category);
   const meta24 = getCategoryMeta(f24?.aqi_category);
 
   return (
@@ -51,109 +45,84 @@ export default function ForecastPage() {
             <div>
               <h2 className="text-lg font-bold text-slate-900">Forecast Summary</h2>
               <p className="text-xs text-slate-500">
-                Linear Regression (+1h: {f1?.available ? `${f1.predicted_aqi} (${meta1.name})` : 'N/A'} • +24h: {f24?.available ? `${f24.predicted_aqi} (${meta24.name})` : 'N/A'})
+                +1h Open-Meteo ML ({f1?.available ? `${f1.predicted_aqi} (${f1.aqi_category})` : 'Unavailable'}) • +24h Open-Meteo ML ({f24?.available ? `${f24.predicted_aqi} (${meta24.name})` : 'N/A'})
               </p>
             </div>
-            {anyStale ? (
+            {stale24h ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                Stale ML Input ({formatUtcTimestamp(f1?.forecast_origin || f24?.forecast_origin)} IST)
+                Open-Meteo +24h Input ({formatUtcTimestamp(f24?.forecast_origin)} IST)
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                Fresh ML Input
+                Fresh ML Inputs
               </span>
             )}
           </section>
 
-          <ForecastSection nextHour={f1} next24Hours={f24} />
+          {/* Open-Meteo ML +1h and +24h forecasts */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <OpenMeteoForecastCard forecast={f1} loading={loading} />
 
-          {/* Predicted Pollutants (+1h) */}
-          {f1?.available && (
-            <PollutantGrid
-              pollutants={f1.predicted_pollutants}
-              units={units}
-              title="Predicted Pollutants (+1h)"
-              subtitle={`Linear Regression (+1h) • Target: ${formatUtcTimestamp(f1.target_timestamp)} IST`}
-            />
-          )}
+            <section className="flex flex-col justify-between rounded-2xl border border-teal-200/80 bg-gradient-to-br from-white to-teal-50/60 p-6 shadow-sm">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-100/80 px-3 py-1 text-xs font-semibold text-teal-900">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Open-Meteo ML (+24h)
+                  </span>
+                  {f24?.available && (
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta24.badgeClass}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${meta24.dotClass}`} />
+                      {meta24.name}
+                    </span>
+                  )}
+                </div>
 
-          {/* Predicted Pollutants (+24h) */}
+                {f24?.available ? (
+                  <div className="mt-5 flex items-baseline gap-3">
+                    <span className={`text-5xl font-extrabold tracking-tight ${meta24.accentText}`}>
+                      {f24.predicted_aqi}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-600">
+                      Predicted CPCB-scale AQI
+                    </span>
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-slate-500">
+                    {f24?.detail || 'Next 24-hour forecast unavailable.'}
+                  </p>
+                )}
+              </div>
+
+              {f24?.available && (
+                <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-white/80 p-3.5 text-xs ring-1 ring-teal-100">
+                  <div>
+                    <p className="text-slate-400">Target Time (IST)</p>
+                    <p className="mt-0.5 font-semibold text-slate-800">
+                      {formatUtcTimestamp(f24.target_timestamp)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-slate-400">Forecast Origin (IST)</p>
+                    <p className="mt-0.5 font-semibold text-slate-800">
+                      {formatUtcTimestamp(f24.forecast_origin)}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Predicted Pollutants (+24h Open-Meteo) */}
           {f24?.available && (
             <PollutantGrid
               pollutants={f24.predicted_pollutants}
               units={units}
-              title="Predicted Pollutants (+24h)"
+              title="Predicted Pollutants (+24h • Open-Meteo ML)"
               subtitle={`Linear Regression (+24h) • Target: ${formatUtcTimestamp(f24.target_timestamp)} IST`}
             />
-          )}
-
-          {/* Pollutant Comparison (+1h vs +24h) */}
-          {f1?.available && f24?.available && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-indigo-600" />
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Pollutant Prediction Comparison (+1h vs +24h)
-                  </h2>
-                </div>
-                <div className="flex items-center gap-4 text-xs font-semibold">
-                  <span className="flex items-center gap-1.5 text-indigo-700">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" /> +1h
-                  </span>
-                  <span className="flex items-center gap-1.5 text-teal-700">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-teal-500" /> +24h
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {COMPARE_KEYS.map((key) => {
-                  const v1 = f1.predicted_pollutants?.[key];
-                  const v24 = f24.predicted_pollutants?.[key];
-                  if (v1 == null && v24 == null) return null;
-                  const maxVal = Math.max(v1 || 0, v24 || 0, 0.001);
-                  const unit = units?.[key] || (key === 'CO' ? 'mg/m³' : 'µg/m³');
-
-                  return (
-                    <div key={key} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                      <div className="mb-2 flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-800">{key}</span>
-                        <span className="text-slate-400">{unit}</span>
-                      </div>
-                      <div className="space-y-2">
-                        <div>
-                          <div className="mb-1 flex justify-between text-[11px] font-medium text-slate-600">
-                            <span>+1h</span>
-                            <span>{v1 != null ? v1 : '—'}</span>
-                          </div>
-                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                            <div
-                              className="h-full rounded-full bg-indigo-500"
-                              style={{ width: `${Math.min(100, ((v1 || 0) / maxVal) * 100)}%` }}
-                            />
-                          </div>
-                        </div>
-                        <div>
-                          <div className="mb-1 flex justify-between text-[11px] font-medium text-slate-600">
-                            <span>+24h</span>
-                            <span>{v24 != null ? v24 : '—'}</span>
-                          </div>
-                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                            <div
-                              className="h-full rounded-full bg-teal-500"
-                              style={{ width: `${Math.min(100, ((v24 || 0) / maxVal) * 100)}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
           )}
         </div>
       )}

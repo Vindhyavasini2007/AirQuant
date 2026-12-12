@@ -128,6 +128,8 @@ export default function GhaziabadMap({
             const aqi = st?.aqi ?? null;
             const cat = getUsEpaCategory(aqi);
             const isSelected = selectedArea === area;
+            const tooltipDir =
+              area === 'Indirapuram' ? 'bottom' : area === 'Vasundhara' ? 'top' : 'right';
 
             return (
               <Marker
@@ -138,11 +140,11 @@ export default function GhaziabadMap({
                   click: () => onSelectArea?.(area),
                 }}
               >
-                <Tooltip direction="top" offset={[0, -18]}>
-                  <span className="text-xs font-semibold">{area}</span>
+                <Tooltip direction={tooltipDir} offset={[0, 0]} permanent>
+                  <span className="text-[11px] font-bold text-slate-800">{area}</span>
                 </Tooltip>
                 <Popup>
-                  <div className="min-w-[190px] text-xs">
+                  <div className="min-w-[200px] text-xs">
                     <p className="text-sm font-bold text-slate-900">{area}</p>
                     {st ? (
                       <>
@@ -158,12 +160,21 @@ export default function GhaziabadMap({
                         <p className="text-slate-500">
                           Observed: {formatUtcTimestamp(st.observation_timestamp)} IST
                         </p>
+                        <p className="font-semibold text-emerald-700">
+                          Freshness: Fresh (within 4h limit)
+                        </p>
                         <p className="mt-1 text-[10px] text-slate-400">Source: WAQI (CPCB)</p>
                       </>
                     ) : (
-                      <p className="mt-1.5 font-medium text-amber-700">
-                        {ex?.reason || 'Reading stale or unavailable (4h limit).'}
-                      </p>
+                      <>
+                        <p className="mt-1.5 font-semibold text-amber-700">
+                          Status: Stale / Unavailable
+                        </p>
+                        <p className="mt-0.5 text-slate-600">
+                          {ex?.reason || 'No fresh reading within the 4-hour WAQI limit.'}
+                        </p>
+                        <p className="mt-1 text-[10px] text-slate-400">Source: WAQI (CPCB)</p>
+                      </>
                     )}
                   </div>
                 </Popup>

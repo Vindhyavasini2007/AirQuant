@@ -116,7 +116,13 @@ export default function MapPage() {
               <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4 text-xs">
                 <p className="font-bold text-slate-800">{selectedArea} — Details</p>
                 {selectedStation ? (
-                  <div className="mt-2 space-y-1 text-slate-600">
+                  <div className="mt-2 space-y-1.5 text-slate-600">
+                    <p>
+                      AQI:{' '}
+                      <strong className="text-slate-900">
+                        {selectedStation.aqi} (US EPA AQI)
+                      </strong>
+                    </p>
                     <p>
                       Dominant Pollutant:{' '}
                       <strong className="uppercase text-slate-900">
@@ -131,11 +137,14 @@ export default function MapPage() {
                       <Clock className="h-3.5 w-3.5" />
                       {formatUtcTimestamp(selectedStation.observation_timestamp)} IST
                     </p>
+                    <p className="text-[11px] text-slate-400">Source: WAQI (CPCB)</p>
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-amber-700">
-                    {selectedExcluded?.reason || 'No fresh WAQI reading available.'}
-                  </p>
+                  <div className="mt-2 space-y-1 text-amber-700">
+                    <p className="font-semibold">AQI: Unavailable</p>
+                    <p>{selectedExcluded?.reason || 'No fresh WAQI reading available.'}</p>
+                    <p className="text-[11px] text-slate-400">Source: WAQI (CPCB)</p>
+                  </div>
                 )}
               </div>
             </aside>

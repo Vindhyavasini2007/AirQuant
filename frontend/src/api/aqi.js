@@ -27,6 +27,13 @@ export async function fetchNextHourForecast() {
   return data;
 }
 
+export async function fetchGoogleForecastAccuracy(days = 7) {
+  const { data } = await apiClient.get('/api/forecast/google/accuracy', {
+    params: { days },
+  });
+  return data;
+}
+
 export async function fetchNext24HourForecast() {
   const { data } = await apiClient.get('/api/forecast/next-24-hours');
   return data;

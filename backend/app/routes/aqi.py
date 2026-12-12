@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.services.aqi_service import get_aqi_history, get_current_aqi
 from app.services.ghaziabad_aqi_service import get_ghaziabad_aqi_overview
+from app.services.google_history_ingestion import ingest_google_air_quality_history
 from app.services.ingestion import IngestionUpstreamError, ingest_ghaziabad_open_meteo
 from app.services.waqi_service import get_waqi_current_aqi
 
@@ -29,6 +30,17 @@ def read_waqi_current_aqi() -> dict:
         return get_waqi_current_aqi()
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to fetch WAQI current AQI: {exc}") from exc
+
+
+@router.post("/google-history/ingest")
+def trigger_google_history_ingestion(hours: int = Query(default=720, ge=1, le=720)) -> dict:
+    """Fetch paginated Google Air Quality 30-day history and store in google_air_quality_history."""
+    try:
+        return ingest_google_air_quality_history(hours=hours)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Google history ingestion failed: {exc}") from exc
 
 
 @router.get("/ghaziabad")

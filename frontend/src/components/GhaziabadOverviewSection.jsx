@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { GHAZIABAD_AREAS, useLocationContext } from '../context/LocationContext';
 import { formatUtcTimestamp, getCategoryMeta } from '../utils/aqiHelpers';
+import OpenMeteoForecastCard from './OpenMeteoForecastCard';
 
 const AREA_OPTIONS = GHAZIABAD_AREAS;
 const GOOGLE_POLLUTANT_ORDER = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3', 'nh3'];
@@ -109,7 +110,13 @@ function PredictionCard({ title, horizonLabel, forecast, accentClass }) {
   );
 }
 
-export default function GhaziabadOverviewSection({ overview, nextHour, next24Hours, showForecastRow = false }) {
+export default function GhaziabadOverviewSection({
+  overview,
+  nextHourForecast,
+  next24Hours,
+  loadingForecast = false,
+  showForecastRow = false,
+}) {
   const { selectedArea, setSelectedArea } = useLocationContext();
 
   if (!overview) return null;
@@ -188,15 +195,10 @@ export default function GhaziabadOverviewSection({ overview, nextHour, next24Hou
 
         {showForecastRow && (
           <>
-            <PredictionCard
-              title="Next 1-Hour"
-              horizonLabel="+1h"
-              forecast={nextHour}
-              accentClass="border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/70"
-            />
+            <OpenMeteoForecastCard forecast={nextHourForecast} loading={loadingForecast} />
             <PredictionCard
               title="Next 24-Hour"
-              horizonLabel="+24h"
+              horizonLabel="+24h • Open-Meteo ML"
               forecast={next24Hours}
               accentClass="border-teal-200/80 bg-gradient-to-br from-white to-teal-50/70"
             />

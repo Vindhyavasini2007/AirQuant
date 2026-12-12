@@ -39,8 +39,9 @@ export default function DashboardPage() {
         <div className="space-y-6">
           <GhaziabadOverviewSection
             overview={data?.ghaziabad_overview}
-            nextHour={data?.next_hour_forecast}
+            nextHourForecast={data?.next_hour_forecast}
             next24Hours={data?.next_24h_forecast}
+            loadingForecast={loading}
             showForecastRow
           />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

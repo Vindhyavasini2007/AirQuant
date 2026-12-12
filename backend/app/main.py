@@ -10,23 +10,32 @@ from app.db import check_mongodb_connection
 from app.routes.aqi import router as aqi_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.forecast import router as forecast_router
+from app.routes.google_forecast import router as google_forecast_router
 from app.services.auto_ingestion import auto_ingestion_loop, get_ingestion_status
+from app.services.google_auto_ingestion import (
+    get_google_ingestion_status,
+    google_auto_ingestion_loop,
+)
+from app.services.google_ml_service import init_google_predictor
 from app.services.ml_service import get_ml_status, init_predictor
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize ML predictor and start background hourly Open-Meteo ingestion."""
+    """Initialize ML predictors and start background hourly Open-Meteo ingestion."""
     init_predictor()
+    init_google_predictor()
     ingestion_task = asyncio.create_task(auto_ingestion_loop())
+    google_ingestion_task = asyncio.create_task(google_auto_ingestion_loop())
     try:
         yield
     finally:
-        ingestion_task.cancel()
-        try:
-            await ingestion_task
-        except asyncio.CancelledError:
-            pass
+        for task in (ingestion_task, google_ingestion_task):
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(
@@ -50,6 +59,7 @@ app.add_middleware(
 app.include_router(aqi_router)
 app.include_router(dashboard_router)
 app.include_router(forecast_router)
+app.include_router(google_forecast_router)
 
 
 @app.get("/", tags=["General"])
@@ -74,4 +84,5 @@ def health_check() -> dict:
         "mongodb": mongo_status,
         "ml": ml_status,
         "ingestion": ingestion_status,
+        "google_ingestion": get_google_ingestion_status(),
     }

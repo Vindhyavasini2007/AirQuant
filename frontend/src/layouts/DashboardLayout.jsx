@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   RefreshCw,
   Sun,
+  Target,
   TrendingUp,
   Wind,
   X,
@@ -50,6 +51,15 @@ const NAV_ITEMS = [
     inactiveBg: 'bg-purple-500/5 hover:bg-purple-500/15',
     activeBg: 'bg-purple-500/20 text-white ring-1 ring-purple-400/40',
     dotColor: 'bg-purple-400',
+  },
+  {
+    to: '/accuracy',
+    label: 'Accuracy',
+    icon: Target,
+    iconColor: 'text-emerald-400',
+    inactiveBg: 'bg-emerald-500/5 hover:bg-emerald-500/15',
+    activeBg: 'bg-emerald-500/20 text-white ring-1 ring-emerald-400/40',
+    dotColor: 'bg-emerald-400',
   },
   {
     to: '/history',

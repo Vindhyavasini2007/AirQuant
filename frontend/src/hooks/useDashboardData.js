@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchDashboardSummary, fetchGhaziabadOverview } from '../api/aqi';
+import {
+  fetchDashboardSummary,
+  fetchGhaziabadOverview,
+} from '../api/aqi';
 
 export function useDashboardData(historyHours = 24) {
   const [data, setData] = useState(null);
