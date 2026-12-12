@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 import math
+import re
 import requests
 
 from app.config import WAQI_TOKEN
@@ -14,6 +15,43 @@ FALLBACK_STATION_ID = "@12452"  # Loni, Ghaziabad, India
 FRESHNESS_LIMIT_HOURS = 4
 FRESHNESS_LIMIT_SECONDS = FRESHNESS_LIMIT_HOURS * 3600
 REQUEST_TIMEOUT_SECONDS = 10
+
+
+def _safe_waqi_error(exc: Exception) -> str:
+    """Return a useful WAQI error label without forwarding upstream request details."""
+    if isinstance(exc, requests.exceptions.SSLError):
+        return "WAQI TLS connection failed"
+    if isinstance(exc, requests.Timeout):
+        return "WAQI request timed out"
+    if isinstance(exc, requests.ConnectionError):
+        return "WAQI connection failed"
+    if isinstance(exc, requests.HTTPError):
+        status_code = getattr(getattr(exc, "response", None), "status_code", None)
+        if isinstance(status_code, int):
+            return f"WAQI request failed with HTTP status {status_code}"
+        return "WAQI HTTP request failed"
+    if isinstance(exc, requests.RequestException):
+        return "WAQI request failed"
+
+    # These are locally generated validation messages. Preserve them for the UI,
+    # while replacing arbitrary text (which could contain an upstream URL/token).
+    message = str(exc)
+    safe_messages = {
+        "WAQI_TOKEN is not configured",
+        "Missing or invalid observation timestamp",
+        "Missing or non-numeric AQI value",
+        "Missing AQI value ('-')",
+        "Unsupported AQI value type",
+        "Non-finite or negative AQI value",
+        "Observation timestamp is in the future",
+    }
+    if message in safe_messages:
+        return message
+    if re.fullmatch(r"Stale observation \([0-9]+\.[0-9]{2}h old, limit is [0-9]+h\)", message):
+        return message
+    if message.startswith("WAQI API returned status="):
+        return "WAQI API returned a non-ok status"
+    return "WAQI station response is invalid or unavailable"
 
 
 def _parse_observation_time(time_obj: dict) -> datetime:
@@ -124,7 +162,7 @@ def get_waqi_current_aqi(
                 result["primary_error"] = errors[0]
             return result
         except Exception as exc:
-            errors.append(f"{station_id}: {exc}")
+            errors.append(f"{station_id}: {_safe_waqi_error(exc)}")
 
     # Both WAQI stations unavailable -> fall back to existing Open-Meteo model-based estimate
     try:

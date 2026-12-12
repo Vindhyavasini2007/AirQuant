@@ -7,7 +7,7 @@ import requests
 from app.config import DATA_GOV_API_KEY, WAQI_TOKEN
 from app.services.aqi_service import get_current_aqi
 from app.services.google_air_quality import get_google_air_quality
-from app.services.waqi_service import _fetch_station_reading
+from app.services.waqi_service import _fetch_station_reading, _safe_waqi_error
 
 
 DATA_GOV_CPCB_URL = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
@@ -154,7 +154,7 @@ def _fetch_waqi_area_stations(waqi_token: str, now_utc: datetime) -> dict:
                 {
                     "station_id": station_id,
                     "area_name": area_name,
-                    "reason": str(exc),
+                    "reason": _safe_waqi_error(exc),
                 }
             )
 

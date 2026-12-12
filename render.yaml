@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: airquant-api
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: airquant_db
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GOOGLE_AIR_QUALITY_API_KEY
+        sync: false
+      - key: WAQI_TOKEN
+        sync: false
+      - key: DATA_GOV_API_KEY
+        sync: false
