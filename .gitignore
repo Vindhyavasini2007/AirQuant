@@ -1,5 +1,6 @@
 # Virtual environment
 .venv/
+frontend/node_modules/
 
 # Local environment configuration (keep example templates tracked)
 .env
