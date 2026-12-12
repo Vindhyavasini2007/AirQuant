@@ -1,6 +1,16 @@
 # Virtual environment
 .venv/
 
+# Local environment configuration (keep example templates tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
 # Python cache
 __pycache__/
 *.py[cod]
